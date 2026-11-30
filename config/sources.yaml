@@ -1,0 +1,95 @@
+sources:
+  - name: "Ozon Tech"
+    url: "https://ozon.tech/p-api/ozon-tech/vacancy/list"
+    method: "POST"
+    cookie_env: "OZON_COOKIE"
+    warmup_url: "https://ozon.tech/vacancies/"
+    impersonate: "chrome"
+    headers: 
+      Referer: "https://ozon.tech/vacancies/"
+      Origin: "https://ozon.tech"
+    payload: 
+      filters:
+        levels:
+          - Junior
+          - Intern
+      page: 1
+      page_limit: 20
+    paging:
+      field: "page"
+      step: 1
+    mapping:
+      items_key: "items"
+      total_key: "total"
+      url_template: "https://ozon.tech/vacancies/{internal_uuid}-{slug}/"
+      fields:
+        external_id: "id"
+        title: "title"
+        city: "city"
+        level: "level"
+        work_formats: "work_formats"
+
+  - name: "T-Bank"
+    verify: false
+    url: "https://www.tbank.ru/pfpjobs/papi/getVacancies"
+    method: "POST"
+    impersonate: "chrome"
+    headers:
+      Origin: "https://www.tbank.ru"
+      Referer: "https://www.tbank.ru/career/vacancies/"
+    payload:
+      filters:
+        generatedGraphQL:
+          type: "T_CAREER"
+          status: "ACTIVE"
+          includeInternshipPublications: true
+          collapsePredstavitelPublications: true
+          or:
+            - category: "tcareer_it"
+              tagSlugs: ["tcareer-it-experience-intern"]
+      pagination:
+        offset: 0
+        limit: 10
+    paging:
+      field: "pagination.offset"
+      step: 10
+    mapping:
+      items_key: "payload.vacancies"
+      total_key: "payload.nextPagination.totalCount"
+      url_template: "https://www.tbank.ru/career/vacancies/{urlSlug}/"
+      fields:
+        external_id: "urlSlug"
+        title: "title" 
+        city: "cities"
+        work_formats: "tags"
+      value_maps:
+        city:
+          "0c5b2444-70a0-4932-980c-b4dc0d3f02b5": "Москва"
+          "c2deb16a-0330-4f05-821f-1d09c93331e6": "Санкт-Петербург"
+          "5bf5ddff-6353-4a3d-80c4-6fb27f00c6c1": "Воронеж"
+          "2763c110-cb8b-416a-9dac-ad28a55b4402": "Екатеринбург"
+          "8dea00e3-9aab-4d8e-887c-ef2aaa546456": "Новосибирск"
+          "93b3df57-4c89-44df-ac42-96f05e9cd3b9": "Казань"
+  - name: "Vk"
+    url: "https://team.vk.company/career/api/v2/vacancies/"
+    method: "GET"
+    impersonate: "chrome"
+    headers:
+      Referer: "https://team.vk.company/vacancy/"
+    payload:
+      offset: 0
+      limit: 25
+      title: "Младший"
+    paging:
+      field: "offset"
+      step: 25
+    mapping:
+      items_key: "results"
+      total_key: "count"
+      url_template: "https://team.vk.company/vacancy/{id}"
+      fields:
+        external_id: "id"
+        title: "title"
+        city: "town.name"
+        work_formats: "work_format"
+      
